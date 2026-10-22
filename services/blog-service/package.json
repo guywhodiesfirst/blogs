@@ -1,0 +1,21 @@
+{
+    "name": "blog-service",
+    "module": "index.ts",
+    "type": "module",
+    "private": true,
+    "scripts": {
+        "typecheck": "bun check"
+    },
+    "devDependencies": {
+        "@types/bun": "latest"
+    },
+    "peerDependencies": {
+        "typescript": "^7"
+    },
+    "dependencies": {
+        "@elysiajs/cors": "^1.4.2",
+        "dotenv": "^18.0.8",
+        "elysia": "^1.4.30",
+        "mongoose": "^9.11.2"
+    }
+}
