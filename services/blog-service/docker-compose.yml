@@ -1,15 +1,44 @@
 services:
-    mongodb:
-        image: mongo:latest
-        container_name: blog_mongodb
-        restart: unless-stopped
-        ports:
-            - "27017:27017"
-        environment:
-            MONGO_INITDB_ROOT_USERNAME: root
-            MONGO_INITDB_ROOT_PASSWORD: rootpassword
-        volumes:
-            - mongo_data:/data/db
+  mongodb:
+    image: mongo:latest
+    container_name: blog_mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: rootpassword
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - blog-network
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  blog-service:
+    build:
+        context: services/blog-service
+        dockerfile: Dockerfile
+    container_name: blog_app
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file:
+      - services/blog-service/.env
+    environment:
+      - PORT=3000
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - blog-network
 
 volumes:
-    mongo_data:
+  mongo_data:
+
+networks:
+  blog-network:
+    driver: bridge
