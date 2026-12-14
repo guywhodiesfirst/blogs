@@ -1,16 +1,16 @@
-import { Injectable } from '@nestjs/common';
-import type { OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { Pool } from 'pg';
-import { config } from '../config';
+import { Injectable } from "@nestjs/common";
+import type { OnModuleDestroy, OnModuleInit } from "@nestjs/common";
+import { Pool } from "pg";
+import { config } from "../config";
 
 @Injectable()
 export class PostgresService extends Pool implements OnModuleInit, OnModuleDestroy {
-  constructor() {
-    super({ connectionString: config.connectionString });
-  }
+    constructor() {
+        super({ connectionString: config.connectionString });
+    }
 
-  async onModuleInit() {
-    await this.query(`
+    async onModuleInit() {
+        await this.query(`
       CREATE TABLE IF NOT EXISTS users (
         id UUID PRIMARY KEY,
         email TEXT NOT NULL UNIQUE,
@@ -19,9 +19,9 @@ export class PostgresService extends Pool implements OnModuleInit, OnModuleDestr
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
     `);
-  }
+    }
 
-  async onModuleDestroy() {
-    await this.end();
-  }
+    async onModuleDestroy() {
+        await this.end();
+    }
 }

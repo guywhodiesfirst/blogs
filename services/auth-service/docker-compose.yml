@@ -1,48 +1,48 @@
 services:
-  auth-postgres:
-    image: postgres:17-alpine
-    container_name: auth_postgres
-    restart: unless-stopped
-    ports:
-      - "5433:5432"
-    environment:
-      POSTGRES_USER: auth_user
-      POSTGRES_PASSWORD: auth_password
-      POSTGRES_DB: auth_db
-    volumes:
-      - auth_pg_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U auth_user -d auth_db"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-    networks:
-      - auth-network
+    auth-postgres:
+        image: postgres:17-alpine
+        container_name: auth_postgres
+        restart: unless-stopped
+        ports:
+            - "5433:5432"
+        environment:
+            POSTGRES_USER: auth_user
+            POSTGRES_PASSWORD: auth_password
+            POSTGRES_DB: auth_db
+        volumes:
+            - auth_pg_data:/var/lib/postgresql/data
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U auth_user -d auth_db"]
+            interval: 5s
+            timeout: 5s
+            retries: 5
+        networks:
+            - auth-network
 
-  auth-service:
-    build:
-      context: services/auth-service
-      dockerfile: Dockerfile
-    container_name: auth_app
-    restart: unless-stopped
-    ports:
-      - "3001:3001"
-    env_file:
-      - services/auth-service/.env
-    environment:
-      - PORT=3001
-    depends_on:
-      auth-postgres:
-        condition: service_healthy
-    networks:
-      - auth-network
-      - gateway-network
+    auth-service:
+        build:
+            context: services/auth-service
+            dockerfile: Dockerfile
+        container_name: auth_app
+        restart: unless-stopped
+        ports:
+            - "3001:3001"
+        env_file:
+            - services/auth-service/.env
+        environment:
+            - PORT=3001
+        depends_on:
+            auth-postgres:
+                condition: service_healthy
+        networks:
+            - auth-network
+            - gateway-network
 
 volumes:
-  auth_pg_data:
+    auth_pg_data:
 
 networks:
-  auth-network:
-    driver: bridge
-  gateway-network:
-    driver: bridge
+    auth-network:
+        driver: bridge
+    gateway-network:
+        driver: bridge

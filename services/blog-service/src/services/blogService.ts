@@ -3,11 +3,15 @@ import type { IBlog } from "../models/BlogModel.ts";
 import type { CreateBlogDto } from "../dtos/createBlogDto.ts";
 import type { UpdateBlogDto } from "../dtos/updateBlogDto.ts";
 import type { BlogResponseDto } from "../dtos/blogResponseDto.ts";
+import type { AuthTokenPayload } from "../auth/authToken.ts";
+import ApiError from "../errors/ApiError.ts";
 
 export class BlogService {
     private mapToDto(blog: IBlog): BlogResponseDto {
         return {
             id: blog._id.toString(),
+            authorId: blog.authorId,
+            authorUsername: blog.authorUsername,
             title: blog.title,
             content: blog.content,
             createdAt: blog.createdAt,
@@ -23,21 +27,27 @@ export class BlogService {
     async getById(id: string): Promise<BlogResponseDto> {
         const blog = await Blog.findById(id);
         if (!blog) {
-            throw new Error("Blog with this ID does not exist!");
+            throw ApiError.NotFound("Blog with this ID does not exist!");
         }
         return this.mapToDto(blog);
     }
 
-    async create(dto: CreateBlogDto): Promise<BlogResponseDto> {
+    async create(dto: CreateBlogDto, actor: AuthTokenPayload): Promise<BlogResponseDto> {
+        if (!actor?.sub) {
+            throw ApiError.Unauthorized("Authentication required");
+        }
+
         const cleanTitle = dto.title.trim();
         const cleanContent = dto.content.trim();
 
         const existing = await Blog.findOne({ title: cleanTitle });
         if (existing) {
-            throw new Error("Blog with this title already exists!");
+            throw ApiError.BadRequest("Blog with this title already exists!");
         }
 
         const newBlog = new Blog({
+            authorId: actor.sub,
+            authorUsername: actor.username,
             title: cleanTitle,
             content: cleanContent,
         });
@@ -46,18 +56,33 @@ export class BlogService {
         return this.mapToDto(newBlog);
     }
 
-    async update(id: string, dto: UpdateBlogDto): Promise<BlogResponseDto> {
+    async update(
+        id: string,
+        dto: UpdateBlogDto,
+        actor: AuthTokenPayload
+    ): Promise<BlogResponseDto> {
+        if (!actor?.sub) {
+            throw ApiError.Unauthorized("Authentication required");
+        }
+
         const blog = await Blog.findById(id);
         if (!blog) {
-            throw new Error("Blog with this ID does not exist!");
+            throw ApiError.NotFound("Blog with this ID does not exist!");
+        }
+
+        if (blog.authorId !== actor.sub) {
+            throw ApiError.Forbidden("You can only edit your own blog posts!");
         }
 
         if (dto.title !== undefined) {
             const cleanTitle = dto.title.trim();
             if (cleanTitle !== blog.title) {
-                const existing = await Blog.findOne({ title: cleanTitle });
+                const existing = await Blog.findOne({
+                    title: cleanTitle,
+                    _id: { $ne: blog._id },
+                });
                 if (existing) {
-                    throw new Error("Blog with this title already exists!");
+                    throw ApiError.BadRequest("Blog with this title already exists!");
                 }
                 blog.title = cleanTitle;
             }
@@ -71,10 +96,18 @@ export class BlogService {
         return this.mapToDto(blog);
     }
 
-    async delete(id: string): Promise<void> {
+    async delete(id: string, actor: AuthTokenPayload): Promise<void> {
+        if (!actor?.sub) {
+            throw ApiError.Unauthorized("Authentication required");
+        }
+
         const blog = await Blog.findById(id);
         if (!blog) {
-            throw new Error("Blog with this ID does not exist!");
+            throw ApiError.NotFound("Blog with this ID does not exist!");
+        }
+
+        if (blog.authorId !== actor.sub) {
+            throw ApiError.Forbidden("You can only delete your own blog posts!");
         }
 
         await Blog.deleteOne({ _id: id });

@@ -1,6 +1,8 @@
 import { Schema, model, Document } from "mongoose";
 
 export interface IBlog extends Document {
+    authorId: string;
+    authorUsername: string;
     title: string;
     content: string;
     createdAt: Date;
@@ -9,6 +11,16 @@ export interface IBlog extends Document {
 
 const blogSchema = new Schema<IBlog>(
     {
+        authorId: {
+            type: String,
+            required: true,
+            index: true,
+        },
+        authorUsername: {
+            type: String,
+            required: true,
+            trim: true,
+        },
         title: {
             type: String,
             required: true,

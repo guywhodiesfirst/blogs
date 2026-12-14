@@ -15,6 +15,15 @@ export default class ApiError extends Error {
     static ValidationError(message: string = "Validation error", innerError: Error | null = null) {
         return new ApiError(message, 400, innerError);
     }
+
+    static Unauthorized(message: string = "Unauthorized", innerError: Error | null = null) {
+        return new ApiError(message, 401, innerError);
+    }
+
+    static Forbidden(message: string = "Forbidden", innerError: Error | null = null) {
+        return new ApiError(message, 403, innerError);
+    }
+
     static NotFound(message: string = "Not found", innerError: Error | null = null) {
         return new ApiError(message, 404, innerError);
     }
