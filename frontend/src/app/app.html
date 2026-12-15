@@ -1,34 +1,47 @@
-<main class="min-h-screen bg-neutral-950 p-6 text-neutral-100">
-    @if (auth.isAuthenticated()) {
-    <div
-        class="mx-auto max-w-2xl space-y-4 rounded-xl border border-neutral-800 bg-neutral-900/60 p-6"
-    >
-        <div class="flex items-center justify-between gap-4">
-            <div>
-                <h1 class="text-lg font-semibold">Session active</h1>
-                <p class="text-sm text-neutral-400">
-                    {{ auth.user()?.username }} ({{ auth.user()?.email }})
-                </p>
-            </div>
-            <button
-                type="button"
-                (click)="onLogout()"
-                class="rounded-lg border border-neutral-700 px-3 py-1.5 text-sm hover:bg-neutral-800"
-            >
-                Sign out
-            </button>
-        </div>
+<div class="min-h-screen bg-neutral-950 text-neutral-100">
+    <header class="border-b border-neutral-800 bg-neutral-900/60">
+        <div class="mx-auto flex max-w-4xl items-center justify-between gap-4 px-6 py-3.5">
+            <nav class="flex items-center gap-4 text-sm">
+                <a
+                    routerLink="/blogs"
+                    routerLinkActive="text-white font-medium"
+                    class="text-neutral-400 transition hover:text-neutral-200"
+                >
+                    Blogs
+                </a>
+            </nav>
 
-        <pre class="overflow-x-auto rounded-lg bg-neutral-950 p-3 text-xs text-neutral-300">
-{{ auth.user() | json }}</pre>
-    </div>
-    } @else {
-    <div class="flex min-h-[80vh] items-center justify-center">
-        @if (authMode() === 'login') {
-        <app-login (switchToRegister)="authMode.set('register')" />
-        } @else {
-        <app-register (switchToLogin)="authMode.set('login')" />
-        }
-    </div>
-    }
-</main>
+            <div class="flex items-center gap-3 text-sm">
+                @if (auth.isAuthenticated()) {
+                <span class="text-neutral-400"> {{ auth.user()?.username }} </span>
+                <button
+                    type="button"
+                    (click)="onLogout()"
+                    class="rounded-lg border border-neutral-700 px-3 py-1.5 text-xs hover:bg-neutral-800"
+                >
+                    Sign out
+                </button>
+                } @else {
+                <a
+                    routerLink="/login"
+                    routerLinkActive="text-white font-medium"
+                    class="text-neutral-400 transition hover:text-neutral-200"
+                >
+                    Sign in
+                </a>
+                <a
+                    routerLink="/register"
+                    routerLinkActive="text-white font-medium"
+                    class="rounded-lg bg-white px-3 py-1.5 text-xs font-medium text-neutral-950 transition hover:bg-neutral-200"
+                >
+                    Sign up
+                </a>
+                }
+            </div>
+        </div>
+    </header>
+
+    <main class="px-6 py-8">
+        <router-outlet />
+    </main>
+</div>
