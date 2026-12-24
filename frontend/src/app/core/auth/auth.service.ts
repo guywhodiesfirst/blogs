@@ -1,6 +1,6 @@
 import { HttpClient } from "@angular/common/http";
 import { computed, inject, Injectable, signal } from "@angular/core";
-import { Observable, tap } from "rxjs";
+import { finalize, Observable, shareReplay, tap } from "rxjs";
 
 const ACCESS_TOKEN_KEY = "blogs_access_token";
 const REFRESH_TOKEN_KEY = "blogs_refresh_token";
@@ -33,6 +33,8 @@ export interface LoginResponse {
 export class AuthService {
     private readonly http = inject(HttpClient);
 
+    private refreshInFlight$: Observable<LoginResponse> | null = null;
+
     private readonly tokenSignal = signal<string | null>(this.readStorage(ACCESS_TOKEN_KEY));
     private readonly refreshTokenSignal = signal<string | null>(
         this.readStorage(REFRESH_TOKEN_KEY)
@@ -60,6 +62,31 @@ export class AuthService {
                 }
             })
         );
+    }
+
+    refresh() : Observable<LoginResponse> {
+        const refreshToken = this.refreshToken();
+        if (!refreshToken) {
+            this.clearSession();
+            throw new Error("No refresh token available");
+        }
+         if (!this.refreshInFlight$) {
+            this.refreshInFlight$ = this.http
+                .post<LoginResponse>("/api/auth/refresh", { refreshToken })
+                .pipe(
+                    tap((res) => {
+                        if (res?.accessToken) {
+                            this.applySession(res);
+                        }
+                    }),
+                    finalize(() => {
+                        this.refreshInFlight$ = null;
+                    }),
+                    shareReplay(1)
+                );
+        }
+
+        return this.refreshInFlight$;
     }
 
     applySession(session: LoginResponse): void {
