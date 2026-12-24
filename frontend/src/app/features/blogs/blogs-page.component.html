@@ -1,181 +1,13 @@
-<div class="mx-auto max-w-3xl space-y-6">
-    <div class="rounded-xl border border-neutral-800 bg-neutral-900/60 p-6 shadow-sm">
-        <h2 class="mb-4 text-lg font-semibold tracking-tight">New post</h2>
+<div class="mx-auto flex max-w-3xl flex-col gap-6">
+    <app-post-form
+        class="block"
+        [submitting]="submitting()"
+        [errorMessage]="errorMessage()"
+        (submitPost)="onCreatePost($event)"
+    />
 
-        <form [formGroup]="form" (ngSubmit)="onCreatePost()" class="space-y-4">
-            <div class="space-y-1.5">
-                <label for="post-title" class="block text-sm font-medium">Title</label>
-                <input
-                    id="post-title"
-                    type="text"
-                    formControlName="title"
-                    placeholder="Post title"
-                    class="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm outline-none focus:border-neutral-400"
-                />
-                @if (form.controls.title.touched && form.controls.title.invalid) {
-                    <p class="text-xs text-red-400">Title is required.</p>
-                }
-            </div>
-
-            <div class="space-y-2">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <label for="post-content" class="block text-sm font-medium"
-                        >Content (Markdown)</label
-                    >
-
-                    <div
-                        class="inline-flex rounded-lg border border-neutral-800 bg-neutral-950 p-0.5 text-xs"
-                    >
-                        <button
-                            type="button"
-                            (click)="setEditorMode('write')"
-                            class="rounded-md px-2.5 py-1 transition"
-                            [class.bg-neutral-800]="editorMode() === 'write'"
-                            [class.text-white]="editorMode() === 'write'"
-                            [class.text-neutral-400]="editorMode() !== 'write'"
-                        >
-                            Write
-                        </button>
-                        <button
-                            type="button"
-                            (click)="setEditorMode('split')"
-                            class="rounded-md px-2.5 py-1 transition"
-                            [class.bg-neutral-800]="editorMode() === 'split'"
-                            [class.text-white]="editorMode() === 'split'"
-                            [class.text-neutral-400]="editorMode() !== 'split'"
-                        >
-                            Split
-                        </button>
-                        <button
-                            type="button"
-                            (click)="setEditorMode('preview')"
-                            class="rounded-md px-2.5 py-1 transition"
-                            [class.bg-neutral-800]="editorMode() === 'preview'"
-                            [class.text-white]="editorMode() === 'preview'"
-                            [class.text-neutral-400]="editorMode() !== 'preview'"
-                        >
-                            Preview
-                        </button>
-                    </div>
-                </div>
-
-                @if (editorMode() !== "preview") {
-                    <div
-                        class="flex flex-wrap items-center gap-1 rounded-t-lg border border-b-0 border-neutral-800 bg-neutral-900 px-2 py-1.5 text-xs"
-                    >
-                        <button
-                            type="button"
-                            (click)="applyFormat('**', '**', 'bold text')"
-                            class="rounded px-2 py-1 font-semibold text-neutral-300 hover:bg-neutral-800 hover:text-white"
-                            title="Bold"
-                        >
-                            B
-                        </button>
-                        <button
-                            type="button"
-                            (click)="applyFormat('*', '*', 'italic text')"
-                            class="rounded px-2 py-1 italic text-neutral-300 hover:bg-neutral-800 hover:text-white"
-                            title="Italic"
-                        >
-                            I
-                        </button>
-                        <button
-                            type="button"
-                            (click)="applyFormat('`', '`', 'code')"
-                            class="rounded px-2 py-1 font-mono text-neutral-300 hover:bg-neutral-800 hover:text-white"
-                            title="Inline code"
-                        >
-                            `code`
-                        </button>
-                        <button
-                            type="button"
-                            (click)="applyFormat('\n```\n', '\n```\n', 'code block')"
-                            class="rounded px-2 py-1 font-mono text-neutral-300 hover:bg-neutral-800 hover:text-white"
-                            title="Code block"
-                        >
-                            ```
-                        </button>
-                        <button
-                            type="button"
-                            (click)="applyLinePrefix('## ', 'Heading')"
-                            class="rounded px-2 py-1 font-medium text-neutral-300 hover:bg-neutral-800 hover:text-white"
-                            title="Heading"
-                        >
-                            H2
-                        </button>
-                        <button
-                            type="button"
-                            (click)="applyLinePrefix('- ', 'List item')"
-                            class="rounded px-2 py-1 text-neutral-300 hover:bg-neutral-800 hover:text-white"
-                            title="Bullet list"
-                        >
-                            List
-                        </button>
-                        <button
-                            type="button"
-                            (click)="applyLinePrefix('> ', 'Quote')"
-                            class="rounded px-2 py-1 text-neutral-300 hover:bg-neutral-800 hover:text-white"
-                            title="Quote"
-                        >
-                            Quote
-                        </button>
-                        <button
-                            type="button"
-                            (click)="applyFormat('[', '](https://example.com)', 'link text')"
-                            class="rounded px-2 py-1 text-neutral-300 hover:bg-neutral-800 hover:text-white"
-                            title="Link"
-                        >
-                            Link
-                        </button>
-                    </div>
-                }
-
-                <div class="grid gap-3" [class.md:grid-cols-2]="editorMode() === 'split'">
-                    @if (editorMode() !== "preview") {
-                        <textarea
-                            #contentTextarea
-                            id="post-content"
-                            rows="8"
-                            formControlName="content"
-                            placeholder="# Heading&#10;&#10;Write **Markdown** here..."
-                            class="w-full rounded-b-lg border border-neutral-700 bg-neutral-950 p-3 font-mono text-sm outline-none focus:border-neutral-400"
-                            [class.rounded-t-none]="true"
-                        ></textarea>
-                    }
-
-                    @if (editorMode() === "preview" || editorMode() === "split") {
-                        <div
-                            class="markdown-body min-h-[12.5rem] rounded-lg border border-neutral-800 bg-neutral-950/80 p-3 text-sm"
-                            [innerHTML]="livePreviewHtml()"
-                        ></div>
-                    }
-                </div>
-
-                @if (form.controls.content.touched && form.controls.content.invalid) {
-                    <p class="text-xs text-red-400">Content is required.</p>
-                }
-            </div>
-
-            @if (errorMessage()) {
-                <div
-                    class="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-300"
-                >
-                    {{ errorMessage() }}
-                </div>
-            }
-
-            <button
-                type="submit"
-                [disabled]="submitting()"
-                class="rounded-lg bg-white px-4 py-2 text-sm font-medium text-neutral-950 transition hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-                {{ submitting() ? "Publishing..." : "Publish" }}
-            </button>
-        </form>
-    </div>
-
-    <div class="space-y-3">
-        <div class="flex items-center justify-between">
+    <div class="flex flex-col gap-4">
+        <div class="flex items-center justify-between gap-3">
             <h2 class="text-lg font-semibold tracking-tight">Posts</h2>
             <button
                 type="button"
@@ -195,33 +27,16 @@
                 No posts yet.
             </div>
         } @else {
-            @for (item of renderedPosts(); track item.post.id) {
-                <article
-                    class="space-y-3 rounded-xl border border-neutral-800 bg-neutral-900/60 p-5"
-                >
-                    <div class="flex items-start justify-between gap-4">
-                        <div>
-                            <h3 class="text-base font-semibold">{{ item.post.title }}</h3>
-                            <p class="text-xs text-neutral-400">
-                                {{ item.post.authorUsername }}
-                            </p>
-                        </div>
-                        @if (canDelete(item.post)) {
-                            <button
-                                type="button"
-                                (click)="onDeletePost(item.post.id)"
-                                class="rounded-lg border border-neutral-700 px-2.5 py-1 text-xs text-red-300 hover:bg-red-500/10"
-                            >
-                                Delete
-                            </button>
-                        }
-                    </div>
-                    <div
-                        class="markdown-body text-sm text-neutral-200"
-                        [innerHTML]="item.html"
-                    ></div>
-                </article>
-            }
+            <div class="flex flex-col gap-4">
+                @for (post of posts(); track post.id) {
+                    <app-post-card
+                        class="block"
+                        [post]="post"
+                        [canDelete]="canDelete(post)"
+                        (delete)="onDeletePost($event)"
+                    />
+                }
+            </div>
         }
     </div>
 </div>

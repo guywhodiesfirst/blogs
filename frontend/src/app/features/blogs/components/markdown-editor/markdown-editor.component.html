@@ -1,0 +1,117 @@
+<div class="space-y-2">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+        <label [for]="inputId()" class="block text-sm font-medium">
+            {{ label() }}
+        </label>
+
+        <div class="inline-flex rounded-lg border border-neutral-800 bg-neutral-950 p-0.5 text-xs">
+            @for (mode of modes; track mode.value) {
+                <button
+                    type="button"
+                    (click)="editorMode.set(mode.value)"
+                    class="rounded-md px-2.5 py-1 transition"
+                    [class.bg-neutral-800]="editorMode() === mode.value"
+                    [class.text-white]="editorMode() === mode.value"
+                    [class.text-neutral-400]="editorMode() !== mode.value"
+                >
+                    {{ mode.label }}
+                </button>
+            }
+        </div>
+    </div>
+
+    @if (editorMode() !== "preview") {
+        <div
+            class="flex flex-wrap items-center gap-1 rounded-t-lg border border-b-0 border-neutral-800 bg-neutral-900 px-2 py-1.5 text-xs"
+        >
+            <button
+                type="button"
+                (click)="applyFormat('**', '**', 'bold text')"
+                class="rounded px-2 py-1 font-semibold text-neutral-300 hover:bg-neutral-800 hover:text-white"
+                title="Bold"
+            >
+                B
+            </button>
+            <button
+                type="button"
+                (click)="applyFormat('*', '*', 'italic text')"
+                class="rounded px-2 py-1 italic text-neutral-300 hover:bg-neutral-800 hover:text-white"
+                title="Italic"
+            >
+                I
+            </button>
+            <button
+                type="button"
+                (click)="applyFormat('`', '`', 'code')"
+                class="rounded px-2 py-1 font-mono text-neutral-300 hover:bg-neutral-800 hover:text-white"
+                title="Inline code"
+            >
+                `code`
+            </button>
+            <button
+                type="button"
+                (click)="applyFormat('\n```\n', '\n```\n', 'code block')"
+                class="rounded px-2 py-1 font-mono text-neutral-300 hover:bg-neutral-800 hover:text-white"
+                title="Code block"
+            >
+                ```
+            </button>
+            <button
+                type="button"
+                (click)="applyLinePrefix('## ', 'Heading')"
+                class="rounded px-2 py-1 font-medium text-neutral-300 hover:bg-neutral-800 hover:text-white"
+                title="Heading"
+            >
+                H2
+            </button>
+            <button
+                type="button"
+                (click)="applyLinePrefix('- ', 'List item')"
+                class="rounded px-2 py-1 text-neutral-300 hover:bg-neutral-800 hover:text-white"
+                title="Bullet list"
+            >
+                List
+            </button>
+            <button
+                type="button"
+                (click)="applyLinePrefix('> ', 'Quote')"
+                class="rounded px-2 py-1 text-neutral-300 hover:bg-neutral-800 hover:text-white"
+                title="Quote"
+            >
+                Quote
+            </button>
+            <button
+                type="button"
+                (click)="applyFormat('[', '](https://example.com)', 'link text')"
+                class="rounded px-2 py-1 text-neutral-300 hover:bg-neutral-800 hover:text-white"
+                title="Link"
+            >
+                Link
+            </button>
+        </div>
+    }
+
+    <div class="grid gap-3" [class.md:grid-cols-2]="editorMode() === 'split'">
+        @if (editorMode() !== "preview") {
+            <textarea
+                #contentTextarea
+                [id]="inputId()"
+                rows="8"
+                [formControl]="control()"
+                placeholder="# Heading&#10;&#10;Write **Markdown** here..."
+                class="w-full rounded-b-lg rounded-t-none border border-neutral-700 bg-neutral-950 p-3 font-mono text-sm outline-none focus:border-neutral-400"
+            ></textarea>
+        }
+
+        @if (editorMode() === "preview" || editorMode() === "split") {
+            <div
+                class="markdown-body min-h-[12.5rem] rounded-lg border border-neutral-800 bg-neutral-950/80 p-3 text-sm"
+                [innerHTML]="livePreviewHtml()"
+            ></div>
+        }
+    </div>
+
+    @if (control().touched && control().invalid) {
+        <p class="text-xs text-red-400">{{ errorText() }}</p>
+    }
+</div>

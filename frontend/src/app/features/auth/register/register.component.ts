@@ -2,15 +2,17 @@ import { HttpErrorResponse } from "@angular/common/http";
 import { Component, inject, output, signal } from "@angular/core";
 import { FormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
 import { AuthService, LoginResponse } from "../../../core/auth/auth.service";
+import { Router, RouterLink } from "@angular/router";
 
 @Component({
     selector: "app-register",
-    imports: [ReactiveFormsModule],
+    imports: [ReactiveFormsModule, RouterLink],
     templateUrl: "./register.component.html",
 })
 export class RegisterComponent {
     private readonly fb = inject(FormBuilder);
     private readonly auth = inject(AuthService);
+    private readonly router = inject(Router);
 
     readonly registered = output<LoginResponse>();
     readonly switchToLogin = output<void>();
@@ -34,9 +36,10 @@ export class RegisterComponent {
         this.errorMessage.set(null);
 
         this.auth.register(this.form.getRawValue()).subscribe({
-            next: (res) => {
+            next: async (res) => {
                 this.submitting.set(false);
                 this.registered.emit(res);
+                await this.router.navigateByUrl("/");
             },
             error: (err: HttpErrorResponse) => {
                 this.submitting.set(false);

@@ -1,0 +1,41 @@
+<div class="rounded-xl border border-neutral-800 bg-neutral-900/60 p-6 shadow-sm">
+    <div class="flex flex-col gap-4">
+        <h2 class="text-lg font-semibold tracking-tight">New post</h2>
+
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="flex flex-col gap-5">
+            <div class="flex flex-col gap-1.5">
+                <label for="post-title" class="block text-sm font-medium">Title</label>
+                <input
+                    id="post-title"
+                    type="text"
+                    formControlName="title"
+                    placeholder="Post title"
+                    class="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm outline-none focus:border-neutral-400"
+                />
+                @if (form.controls.title.touched && form.controls.title.invalid) {
+                    <p class="text-xs text-red-400">Title is required.</p>
+                }
+            </div>
+
+            <app-markdown-editor class="block" [control]="form.controls.content" />
+
+            @if (errorMessage()) {
+                <div
+                    class="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-300"
+                >
+                    {{ errorMessage() }}
+                </div>
+            }
+
+            <div>
+                <button
+                    type="submit"
+                    [disabled]="submitting()"
+                    class="rounded-lg bg-white px-4 py-2 text-sm font-medium text-neutral-950 transition hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                    {{ submitting() ? "Publishing..." : "Publish" }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
