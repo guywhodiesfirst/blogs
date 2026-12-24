@@ -1,0 +1,51 @@
+services:
+    interactions-postgres:
+        image: postgres:17-alpine
+        container_name: interactions_postgres
+        restart: unless-stopped
+        ports:
+            - "5434:5432"
+        environment:
+            POSTGRES_USER: interactions_user
+            POSTGRES_PASSWORD: interactions_password
+            POSTGRES_DB: interactions_db
+        volumes:
+            - interactions_pg_data:/var/lib/postgresql/data
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U interactions_user -d interactions_db"]
+            interval: 5s
+            timeout: 5s
+            retries: 5
+        networks:
+            - interactions-network
+
+    interaction-service:
+        build:
+            context: services/interaction-service
+            dockerfile: Dockerfile
+        container_name: interaction_app
+        restart: unless-stopped
+        expose:
+            - "8080"
+        env_file:
+            - services/interaction-service/.env
+        environment:
+            - ASPNETCORE_ENVIRONMENT=Production
+            - ASPNETCORE_URLS=http://+:8080
+            - ApiOptions__PostgresConnectionString=Host=interactions-postgres;Port=5432;Database=interactions_db;Username=interactions_user;Password=interactions_password
+        depends_on:
+            interactions-postgres:
+                condition: service_healthy
+        networks:
+            - interactions-network
+            - gateway-network
+
+
+volumes:
+    interactions_pg_data:
+
+networks:
+    interactions-network:
+        driver: bridge
+    gateway-network:
+        driver: bridge

@@ -1,0 +1,15 @@
+using InteractionService.Data.Models;
+using Microsoft.EntityFrameworkCore;
+
+namespace InteractionService.Data;
+
+public class InteractionsDbContext(DbContextOptions<InteractionsDbContext> options) : DbContext(options)
+{
+    public DbSet<Reaction> Reactions { get; set; }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Reaction>()
+            .HasKey(r => new { r.UserId, r.PostId });
+    }
+}
