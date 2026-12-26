@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace InteractionService.Migrations
 {
     [DbContext(typeof(InteractionsDbContext))]
-    [Migration("20261224194131_InitialCreate")]
+    [Migration("20261226141431_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -30,11 +30,11 @@ namespace InteractionService.Migrations
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
-                    b.Property<string>("PostId")
+                    b.Property<string>("BlogId")
                         .HasMaxLength(24)
                         .HasColumnType("character varying(24)");
 
-                    b.HasKey("UserId", "PostId");
+                    b.HasKey("UserId", "BlogId");
 
                     b.ToTable("Reactions");
                 });

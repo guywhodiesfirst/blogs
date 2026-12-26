@@ -10,6 +10,6 @@ public class InteractionsDbContext(DbContextOptions<InteractionsDbContext> optio
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Reaction>()
-            .HasKey(r => new { r.UserId, r.PostId });
+            .HasKey(r => new { r.UserId, r.BlogId });
     }
 }

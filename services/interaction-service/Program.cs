@@ -20,6 +20,12 @@ builder.Services.AddDbContext<InteractionsDbContext>((sp, options) =>
 
 var app = builder.Build();
 
-app.MapGroup("/api/reactions").MapReactionsEndpoints();
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<InteractionsDbContext>();
+    await db.Database.MigrateAsync();
+}
+
+app.MapGroup("/api/{blogId}/reactions").MapReactionsEndpoints();
 
 app.Run();

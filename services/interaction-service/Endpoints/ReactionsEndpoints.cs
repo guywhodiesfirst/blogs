@@ -10,27 +10,27 @@ public static class ReactionsEndpoints
 {
     public static RouteGroupBuilder MapReactionsEndpoints(this RouteGroupBuilder group)
     {
-        group.MapGet("/{postId}", async (InteractionsDbContext db, string postId, CancellationToken ct) =>
+        group.MapGet("/", async (InteractionsDbContext db, string blogId, CancellationToken ct) =>
             await db.Reactions
                 .AsNoTracking()
-                .Where(r => r.PostId == postId)
+                .Where(r => r.BlogId == blogId)
                 .ToListAsync(ct));
 
-        group.MapGet("/{userId}/{postId}", async (InteractionsDbContext db, Guid userId, string postId, CancellationToken ct) =>
+        group.MapGet("/{userId:guid}", async (InteractionsDbContext db, Guid userId, string blogId, CancellationToken ct) =>
         {
-            var reaction = await db.Reactions.FindAsync([userId, postId], ct);
+            var reaction = await db.Reactions.FindAsync([userId, blogId], ct);
             return reaction is not null
                 ? Results.Ok(reaction)
                 : Results.NotFound(new { error = "Reaction not found." });
         });
 
-        group.MapPost("/{postId}", async (
+        group.MapPost("/", async (
             InteractionsDbContext db,
             CreateReactionDto dto,
-            string postId,
+            string blogId,
             CancellationToken ct) =>
         {
-            if (await db.Reactions.FindAsync([dto.UserId, postId], ct) is not null)
+            if (await db.Reactions.FindAsync([dto.UserId, blogId], ct) is not null)
             {
                 return Results.Conflict(new { error = "User has already reacted to this post." });
             }
@@ -38,7 +38,7 @@ public static class ReactionsEndpoints
             var reaction = new Reaction
             {
                 UserId = dto.UserId,
-                PostId = postId
+                BlogId = blogId
             };
 
             db.Reactions.Add(reaction);
@@ -52,12 +52,12 @@ public static class ReactionsEndpoints
                 return Results.Conflict(new { error = "User has already reacted to this post." });
             }
 
-            return Results.Created($"/api/reactions/{reaction.UserId}/{reaction.PostId}", reaction);
+            return Results.Created($"/api/{blogId}/reactions/{reaction.UserId}", reaction);
         });
 
-        group.MapDelete("/{userId}/{postId}", async (InteractionsDbContext db, Guid userId, string postId, CancellationToken ct) =>
+        group.MapDelete("/{userId:guid}", async (InteractionsDbContext db, Guid userId, string blogId, CancellationToken ct) =>
         {
-            var reaction = await db.Reactions.FindAsync([userId, postId], ct);
+            var reaction = await db.Reactions.FindAsync([userId, blogId], ct);
             if (reaction is null)
             {
                 return Results.NotFound(new { error = "Reaction not found." });

@@ -7,5 +7,5 @@ public class Reaction
     public Guid UserId { get; set; }
     
     [MaxLength(24)]
-    public string PostId { get; set; } = null!;
+    public string BlogId { get; set; } = null!;
 }

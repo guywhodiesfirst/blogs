@@ -16,11 +16,11 @@ namespace InteractionService.Migrations
                 columns: table => new
                 {
                     UserId = table.Column<Guid>(type: "uuid", nullable: false),
-                    PostId = table.Column<string>(type: "character varying(24)", maxLength: 24, nullable: false)
+                    BlogId = table.Column<string>(type: "character varying(24)", maxLength: 24, nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Reactions", x => new { x.UserId, x.PostId });
+                    table.PrimaryKey("PK_Reactions", x => new { x.UserId, x.BlogId });
                 });
         }
 
