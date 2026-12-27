@@ -4,6 +4,7 @@ using InteractionService.Endpoints;
 using InteractionService.Exceptions;
 using InteractionService.Middlewares;
 using InteractionService.Options;
+using InteractionService.Workers;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -23,6 +24,8 @@ builder.Services.AddDbContext<InteractionsDbContext>((sp, options) =>
     options.UseNpgsql(apiOptions.PostgresConnectionString);
 });
 
+builder.Services.AddHostedService<BlogEventsConsumer>();
+
 builder.Services.AddAuthentication("Bearer")
     .AddJwtBearer("Bearer", options =>
     {
@@ -40,7 +43,10 @@ builder.Services.AddAuthentication("Bearer")
             OnChallenge = context =>
             {
                 context.Response.Headers.WWWAuthenticate = "Bearer";
-                throw new ApiException("Authentication required.", HttpStatusCode.Unauthorized);
+                var message = context.AuthenticateFailure is SecurityTokenExpiredException
+                    ? "Token expired."
+                    : "Authentication required.";
+                throw new ApiException(message, HttpStatusCode.Unauthorized);
             },
             OnForbidden = _ =>
                 throw new ApiException("Access denied.", HttpStatusCode.Forbidden)

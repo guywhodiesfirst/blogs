@@ -30,6 +30,14 @@ public static class ReactionsEndpoints
 
         group.MapPost("/", async (InteractionsDbContext db, ClaimsPrincipal user, string blogId, CancellationToken ct) =>
         {
+            var blogExists = await db.KnownBlogs.
+                AnyAsync(b => b.BlogId == blogId && !b.IsDeleted, ct);
+            
+            if (!blogExists)
+            {
+                throw new ApiException("Blog not found.", HttpStatusCode.NotFound);
+            }
+
             var reaction = new Reaction { UserId = user.GetUserId(), BlogId = blogId };
             db.Reactions.Add(reaction);
 

@@ -22,6 +22,19 @@ namespace InteractionService.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("InteractionService.Data.Models.KnownBlog", b =>
+                {
+                    b.Property<string>("BlogId")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("BlogId");
+
+                    b.ToTable("KnownBlogs");
+                });
+
             modelBuilder.Entity("InteractionService.Data.Models.Reaction", b =>
                 {
                     b.Property<Guid>("UserId")

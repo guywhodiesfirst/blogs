@@ -7,9 +7,14 @@ public class InteractionsDbContext(DbContextOptions<InteractionsDbContext> optio
 {
     public DbSet<Reaction> Reactions { get; set; }
 
+    public DbSet<KnownBlog> KnownBlogs { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Reaction>()
             .HasKey(r => new { r.UserId, r.BlogId });
+        
+        modelBuilder.Entity<KnownBlog>()
+            .HasKey(kb => kb.BlogId);
     }
 }

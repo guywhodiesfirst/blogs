@@ -4,7 +4,7 @@ import { Elysia } from "elysia";
 import { config } from "./config";
 import { blogRoutes } from "./routes/blogRoutes.ts";
 import { errorHandler } from "./middlewares/errorHandler.ts";
-import { startOutboxRelay } from "./messaging/outboxRelay.ts";
+import { startOutboxRelay } from "./workers/outboxRelay.ts";
 
 const { port, connectionString } = config;
 const app = new Elysia();
