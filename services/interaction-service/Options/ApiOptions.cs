@@ -7,4 +7,6 @@ public class ApiOptions
     public required string PostgresConnectionString { get; set; }
 
     public required string JwtSecret { get; set; }
+
+    public required string RabbitMqConnectionString { get; set; }
 }

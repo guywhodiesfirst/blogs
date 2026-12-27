@@ -58,7 +58,6 @@ export class AllExceptionsFilter implements ExceptionFilter {
             return;
         }
 
-
         console.error("Unhandled Error:", exception);
         res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
             error: "Internal server error",

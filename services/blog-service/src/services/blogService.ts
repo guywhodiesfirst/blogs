@@ -20,12 +20,12 @@ export class BlogService {
     }
 
     async getAll(): Promise<BlogResponseDto[]> {
-        const blogs = await Blog.find().sort({ createdAt: -1 });
+        const blogs = await Blog.find({ deletedAt: null }).sort({ createdAt: -1 });
         return blogs.map((blog: IBlog) => this.mapToDto(blog));
     }
 
     async getById(id: string): Promise<BlogResponseDto> {
-        const blog = await Blog.findById(id);
+        const blog = await Blog.findOne({ _id: id, deletedAt: null });
         if (!blog) {
             throw ApiError.NotFound("Blog with this ID does not exist!");
         }
@@ -40,7 +40,7 @@ export class BlogService {
         const cleanTitle = dto.title.trim();
         const cleanContent = dto.content.trim();
 
-        const existing = await Blog.findOne({ title: cleanTitle });
+        const existing = await Blog.findOne({ title: cleanTitle, deletedAt: null });
         if (existing) {
             throw ApiError.BadRequest("Blog with this title already exists!");
         }
@@ -80,6 +80,7 @@ export class BlogService {
                 const existing = await Blog.findOne({
                     title: cleanTitle,
                     _id: { $ne: blog._id },
+                    deletedAt: null,
                 });
                 if (existing) {
                     throw ApiError.BadRequest("Blog with this title already exists!");
@@ -110,7 +111,9 @@ export class BlogService {
             throw ApiError.Forbidden("You can only delete your own blog posts!");
         }
 
-        await Blog.deleteOne({ _id: id });
+        blog.deletedAt = new Date();
+        blog.pendingEvent = "blog.deleted";
+        await blog.save();
     }
 }
 

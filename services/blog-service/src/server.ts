@@ -4,13 +4,17 @@ import { Elysia } from "elysia";
 import { config } from "./config";
 import { blogRoutes } from "./routes/blogRoutes.ts";
 import { errorHandler } from "./middlewares/errorHandler.ts";
+import { startOutboxRelay } from "./messaging/outboxRelay.ts";
 
 const { port, connectionString } = config;
 const app = new Elysia();
 
 mongoose
     .connect(connectionString)
-    .then(() => console.log("MongoDB connected"))
+    .then(async () => {
+        console.log("MongoDB connected");
+        await startOutboxRelay();
+    })
     .catch((err: Error) => console.error("MongoDB connection error:", err));
 
 app.use(

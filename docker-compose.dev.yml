@@ -10,3 +10,29 @@ services:
             ME_CONFIG_MONGODB_ADMINPASSWORD: rootpassword
             ME_CONFIG_MONGODB_SERVER: mongodb
             ME_CONFIG_BASICAUTH: "false"
+
+    rabbitmq:
+        image: rabbitmq:4-management
+        hostname: rabbitmq
+        container_name: rabbitmq
+        restart: unless-stopped
+        ports:
+            - "127.0.0.1:15673:15672"
+        env_file:
+            - .env
+        volumes:
+            - rabbitmq_data:/var/lib/rabbitmq
+        healthcheck:
+            test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+            interval: 10s
+            timeout: 10s
+            retries: 10
+        networks:
+            - messaging-network
+
+volumes:
+    rabbitmq_data:
+
+networks:
+    messaging-network:
+        driver: bridge

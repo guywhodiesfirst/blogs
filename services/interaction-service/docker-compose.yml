@@ -32,13 +32,18 @@ services:
         environment:
             - ASPNETCORE_ENVIRONMENT=Production
             - ASPNETCORE_URLS=http://+:8080
+            - ApiOptions__PostgresConnectionString=$POSTGRES_CONNECTION_STRING
+            - ApiOptions__JwtSecret=$JWT_SECRET
+            - ApiOptions__RabbitMqConnectionString=$RABBITMQ_URL
         depends_on:
             interactions-postgres:
+                condition: service_healthy
+            rabbitmq:
                 condition: service_healthy
         networks:
             - interactions-network
             - gateway-network
-
+            - messaging-network
 
 volumes:
     interactions_pg_data:
@@ -47,4 +52,6 @@ networks:
     interactions-network:
         driver: bridge
     gateway-network:
+        driver: bridge
+    messaging-network:
         driver: bridge

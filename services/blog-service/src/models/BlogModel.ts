@@ -7,6 +7,8 @@ export interface IBlog extends Document {
     content: string;
     createdAt: Date;
     updatedAt: Date;
+    deletedAt?: Date | null;
+    pendingEvent: "blog.published" | "blog.deleted" | null;
 }
 
 const blogSchema = new Schema<IBlog>(
@@ -29,6 +31,15 @@ const blogSchema = new Schema<IBlog>(
         content: {
             type: String,
             required: true,
+        },
+        deletedAt: {
+            type: Date,
+            default: null,
+        },
+        pendingEvent: {
+            type: String,
+            enum: ["blog.published", "blog.deleted", null],
+            default: null,
         },
     },
     {

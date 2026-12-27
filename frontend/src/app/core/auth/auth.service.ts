@@ -64,13 +64,13 @@ export class AuthService {
         );
     }
 
-    refresh() : Observable<LoginResponse> {
+    refresh(): Observable<LoginResponse> {
         const refreshToken = this.refreshToken();
         if (!refreshToken) {
             this.clearSession();
             throw new Error("No refresh token available");
         }
-         if (!this.refreshInFlight$) {
+        if (!this.refreshInFlight$) {
             this.refreshInFlight$ = this.http
                 .post<LoginResponse>("/api/auth/refresh", { refreshToken })
                 .pipe(

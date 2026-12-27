@@ -36,6 +36,7 @@ services:
         networks:
             - blog-network
             - gateway-network
+            - messaging-network
 
 volumes:
     mongo_data:
@@ -44,4 +45,6 @@ networks:
     blog-network:
         driver: bridge
     gateway-network:
+        driver: bridge
+    messaging-network:
         driver: bridge

@@ -22,11 +22,11 @@ export class BlogsService {
     private readonly http = inject(HttpClient);
 
     getPosts(): Observable<BlogPost[]> {
-        return this.http.get<BlogPost[]>("/api/blogs");
+        return this.http.get<BlogPost[]>("/api/blogs/");
     }
 
     createPost(payload: CreateBlogPostRequest): Observable<BlogPost> {
-        return this.http.post<BlogPost>("/api/blogs", payload);
+        return this.http.post<BlogPost>("/api/blogs/", payload);
     }
 
     deletePost(id: string): Observable<void> {
