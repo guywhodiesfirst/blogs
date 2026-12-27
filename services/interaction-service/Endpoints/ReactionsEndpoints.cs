@@ -1,6 +1,9 @@
+using System.Net;
+using System.Security.Claims;
 using InteractionService.Data;
 using InteractionService.Data.Models;
-using InteractionService.Dtos.Reactions;
+using InteractionService.Exceptions;
+using InteractionService.Extensions;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -14,33 +17,20 @@ public static class ReactionsEndpoints
             await db.Reactions
                 .AsNoTracking()
                 .Where(r => r.BlogId == blogId)
-                .ToListAsync(ct));
+                .ToListAsync(ct))
+            .AllowAnonymous();
 
-        group.MapGet("/{userId:guid}", async (InteractionsDbContext db, Guid userId, string blogId, CancellationToken ct) =>
+        group.MapGet("/me", async (InteractionsDbContext db, ClaimsPrincipal user, string blogId, CancellationToken ct) =>
         {
-            var reaction = await db.Reactions.FindAsync([userId, blogId], ct);
-            return reaction is not null
-                ? Results.Ok(reaction)
-                : Results.NotFound(new { error = "Reaction not found." });
+            var reaction = await db.Reactions.FindAsync([user.GetUserId(), blogId], ct)
+                ?? throw new ApiException("Reaction not found.", HttpStatusCode.NotFound);
+
+            return Results.Ok(reaction);
         });
 
-        group.MapPost("/", async (
-            InteractionsDbContext db,
-            CreateReactionDto dto,
-            string blogId,
-            CancellationToken ct) =>
+        group.MapPost("/", async (InteractionsDbContext db, ClaimsPrincipal user, string blogId, CancellationToken ct) =>
         {
-            if (await db.Reactions.FindAsync([dto.UserId, blogId], ct) is not null)
-            {
-                return Results.Conflict(new { error = "User has already reacted to this post." });
-            }
-
-            var reaction = new Reaction
-            {
-                UserId = dto.UserId,
-                BlogId = blogId
-            };
-
+            var reaction = new Reaction { UserId = user.GetUserId(), BlogId = blogId };
             db.Reactions.Add(reaction);
 
             try
@@ -49,22 +39,22 @@ public static class ReactionsEndpoints
             }
             catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
             {
-                return Results.Conflict(new { error = "User has already reacted to this post." });
+                throw new ApiException("User has already reacted to this post.", HttpStatusCode.Conflict);
             }
 
-            return Results.Created($"/api/{blogId}/reactions/{reaction.UserId}", reaction);
+            return Results.Created($"/api/{blogId}/reactions/me", reaction);
         });
 
-        group.MapDelete("/{userId:guid}", async (InteractionsDbContext db, Guid userId, string blogId, CancellationToken ct) =>
+        group.MapDelete("/me", async (InteractionsDbContext db, ClaimsPrincipal user, string blogId, CancellationToken ct) =>
         {
-            var reaction = await db.Reactions.FindAsync([userId, blogId], ct);
-            if (reaction is null)
-            {
-                return Results.NotFound(new { error = "Reaction not found." });
-            }
+            var userId = user.GetUserId();
+            var deleted = await db.Reactions
+                .Where(r => r.UserId == userId && r.BlogId == blogId)
+                .ExecuteDeleteAsync(ct);
 
-            db.Reactions.Remove(reaction);
-            await db.SaveChangesAsync(ct);
+            if (deleted == 0)
+                throw new ApiException("Reaction not found.", HttpStatusCode.NotFound);
+
             return Results.NoContent();
         });
 

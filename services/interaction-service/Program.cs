@@ -1,8 +1,13 @@
+using System.Net;
 using InteractionService.Data;
 using InteractionService.Endpoints;
+using InteractionService.Exceptions;
+using InteractionService.Middlewares;
 using InteractionService.Options;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,7 +23,42 @@ builder.Services.AddDbContext<InteractionsDbContext>((sp, options) =>
     options.UseNpgsql(apiOptions.PostgresConnectionString);
 });
 
+builder.Services.AddAuthentication("Bearer")
+    .AddJwtBearer("Bearer", options =>
+    {
+        var apiOptions = builder.Configuration.GetSection(ApiOptions.SectionName).Get<ApiOptions>();
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateAudience = false,
+            ValidateIssuer = false,
+            ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
+            IssuerSigningKey = new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(apiOptions!.JwtSecret))
+        };
+        options.Events = new JwtBearerEvents
+        {
+            OnChallenge = context =>
+            {
+                context.Response.Headers.WWWAuthenticate = "Bearer";
+                throw new ApiException("Authentication required.", HttpStatusCode.Unauthorized);
+            },
+            OnForbidden = _ =>
+                throw new ApiException("Access denied.", HttpStatusCode.Forbidden)
+        };
+    });
+
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("User", p => p
+    .RequireAuthenticatedUser()
+    .RequireClaim("type", "access")
+    .RequireAssertion(c => Guid.TryParse(c.User.FindFirst("sub")?.Value, out _)));
+
 var app = builder.Build();
+
+app.UseMiddleware<ExceptionHandlingMiddleware>();
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 using (var scope = app.Services.CreateScope())
 {
@@ -26,6 +66,8 @@ using (var scope = app.Services.CreateScope())
     await db.Database.MigrateAsync();
 }
 
-app.MapGroup("/api/{blogId}/reactions").MapReactionsEndpoints();
+app.MapGroup("/api/{blogId}/reactions")
+    .MapReactionsEndpoints()
+    .RequireAuthorization("User");
 
 app.Run();
