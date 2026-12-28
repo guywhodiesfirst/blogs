@@ -72,7 +72,7 @@ using (var scope = app.Services.CreateScope())
     await db.Database.MigrateAsync();
 }
 
-app.MapGroup("/api/{blogId}/reactions")
+app.MapGroup("/api/blogs/{blogId}/reactions")
     .MapReactionsEndpoints()
     .RequireAuthorization("User");
 

@@ -22,10 +22,9 @@ public static class ReactionsEndpoints
 
         group.MapGet("/me", async (InteractionsDbContext db, ClaimsPrincipal user, string blogId, CancellationToken ct) =>
         {
-            var reaction = await db.Reactions.FindAsync([user.GetUserId(), blogId], ct)
-                ?? throw new ApiException("Reaction not found.", HttpStatusCode.NotFound);
-
-            return Results.Ok(reaction);
+            return await db.Reactions.FindAsync([user.GetUserId(), blogId], ct) is null
+                ? Results.Ok(new { hasReacted = false })
+                : Results.Ok(new { hasReacted = true });
         });
 
         group.MapPost("/", async (InteractionsDbContext db, ClaimsPrincipal user, string blogId, CancellationToken ct) =>
