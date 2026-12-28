@@ -50,7 +50,7 @@ export class BlogService {
             authorUsername: actor.username,
             title: cleanTitle,
             content: cleanContent,
-            pendingEvent: "blog.published"
+            pendingEvent: "blog.published",
         });
 
         await newBlog.save();

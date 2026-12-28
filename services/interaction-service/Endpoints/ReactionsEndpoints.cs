@@ -2,6 +2,7 @@ using System.Net;
 using System.Security.Claims;
 using InteractionService.Data;
 using InteractionService.Data.Models;
+using InteractionService.Dtos;
 using InteractionService.Exceptions;
 using InteractionService.Extensions;
 using Microsoft.EntityFrameworkCore;
@@ -13,19 +14,24 @@ public static class ReactionsEndpoints
 {
     public static RouteGroupBuilder MapReactionsEndpoints(this RouteGroupBuilder group)
     {
-        group.MapGet("/", async (InteractionsDbContext db, string blogId, CancellationToken ct) =>
-            await db.Reactions
-                .AsNoTracking()
-                .Where(r => r.BlogId == blogId)
-                .ToListAsync(ct))
-            .AllowAnonymous();
-
-        group.MapGet("/me", async (InteractionsDbContext db, ClaimsPrincipal user, string blogId, CancellationToken ct) =>
+        group.MapGet("/", async (InteractionsDbContext db, ClaimsPrincipal? user, string blogId, CancellationToken ct) =>
         {
-            return await db.Reactions.FindAsync([user.GetUserId(), blogId], ct) is null
-                ? Results.Ok(new { hasReacted = false })
-                : Results.Ok(new { hasReacted = true });
-        });
+            var count = await db.Reactions
+                .AsNoTracking()
+                .CountAsync(r => r.BlogId == blogId, ct);
+
+            var hasReacted = false;
+            if (user?.Identity?.IsAuthenticated == true)
+            {
+                var userId = user.GetUserId();
+                hasReacted = await db.Reactions
+                    .AsNoTracking()
+                    .AnyAsync(r => r.BlogId == blogId && r.UserId == userId, ct);
+            }
+
+            return Results.Ok(new ReactionSummary { Count = count, HasReacted = hasReacted });
+        })
+        .AllowAnonymous();
 
         group.MapPost("/", async (InteractionsDbContext db, ClaimsPrincipal user, string blogId, CancellationToken ct) =>
         {

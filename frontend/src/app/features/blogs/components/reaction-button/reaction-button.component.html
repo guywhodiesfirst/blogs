@@ -2,12 +2,14 @@
     type="button"
     class="group inline-flex cursor-pointer items-center gap-2 rounded-full border border-gray-300 py-1.5 pl-3.5 pr-2 transition hover:border-blue-500 hover:bg-blue-500/10 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:border-gray-600"
     (click)="toggle()"
-    [class.text-blue-600]="hasReacted()"
+    [class.text-blue-600]="reactionSummary().hasReacted"
     aria-label="Like this post"
 >
     <span class="transition-transform group-hover:-rotate-12" aria-hidden="true">👍</span>
     <span class="text-sm font-medium">Like</span>
-    <span class="min-w-7 rounded-full bg-gray-500/15 px-1.5 py-0.5 text-center text-xs tabular-nums">
-        {{ blogReactions().length }}
+    <span
+        class="min-w-7 rounded-full bg-gray-500/15 px-1.5 py-0.5 text-center text-xs tabular-nums"
+    >
+        {{ reactionSummary().count }}
     </span>
 </button>

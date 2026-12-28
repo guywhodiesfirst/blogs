@@ -7,23 +7,24 @@ export interface Reaction {
     blogId: string;
 }
 
-@Injectable({ providedIn: "root"})
+export interface ReactionSummary {
+    count: number;
+    hasReacted: boolean;
+}
+
+@Injectable({ providedIn: "root" })
 export class ReactionsService {
     private readonly http = inject(HttpClient);
 
-    getBlogReactions(blogId: string) : Observable<Reaction[]> {
-        return this.http.get<Reaction[]>(`/api/blogs/${blogId}/reactions/`);
+    getReactionSummary(blogId: string): Observable<ReactionSummary> {
+        return this.http.get<ReactionSummary>(`/api/blogs/${blogId}/reactions`);
     }
 
-    getUserReaction(blogId: string) : Observable<{ hasReacted: boolean }> {
-        return this.http.get<{ hasReacted: boolean }>(`/api/blogs/${blogId}/reactions/me`);
-    }
-
-    createReaction(blogId: string) : Observable<Reaction> {
+    createReaction(blogId: string): Observable<Reaction> {
         return this.http.post<Reaction>(`/api/blogs/${blogId}/reactions`, null);
     }
 
-    deleteReaction(blogId: string) : Observable<void> {
+    deleteReaction(blogId: string): Observable<void> {
         return this.http.delete<void>(`/api/blogs/${blogId}/reactions/me`);
     }
 }
