@@ -1,7 +1,11 @@
 import { HttpErrorResponse, HttpInterceptorFn } from "@angular/common/http";
 import { inject } from "@angular/core";
-import { catchError, switchMap, throwError } from "rxjs";
+import { Observable, catchError, finalize, shareReplay, switchMap, throwError } from "rxjs";
 import { AuthService } from "./auth.service";
+
+type AuthSession = { accessToken?: string } | null | undefined;
+
+let refreshInFlight$: Observable<AuthSession> | null = null;
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
     const authService = inject(AuthService);
@@ -14,11 +18,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
     const requestToSend =
         token && !isAuthEndpoint
-            ? req.clone({
-                  setHeaders: {
-                      Authorization: `Bearer ${token}`,
-                  },
-              })
+            ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
             : req;
 
     return next(requestToSend).pipe(
@@ -31,22 +31,25 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
                 return throwError(() => error);
             }
 
-            let refresh$;
-            try {
-                refresh$ = authService.refresh();
-            } catch (syncErr) {
-                authService.clearSession();
-                return throwError(() => syncErr);
+            if (!refreshInFlight$) {
+                try {
+                    refreshInFlight$ = authService.refresh().pipe(
+                        shareReplay({ bufferSize: 1, refCount: false }),
+                        finalize(() => {
+                            refreshInFlight$ = null;
+                        })
+                    );
+                } catch (syncErr) {
+                    authService.clearSession();
+                    return throwError(() => syncErr);
+                }
             }
 
-            return refresh$.pipe(
+            return refreshInFlight$.pipe(
                 switchMap((session) => {
-                    const retryReq = session?.accessToken
-                        ? req.clone({
-                              setHeaders: {
-                                  Authorization: `Bearer ${session.accessToken}`,
-                              },
-                          })
+                    const nextToken = session?.accessToken ?? authService.accessToken();
+                    const retryReq = nextToken
+                        ? req.clone({ setHeaders: { Authorization: `Bearer ${nextToken}` } })
                         : req;
 
                     return next(retryReq);

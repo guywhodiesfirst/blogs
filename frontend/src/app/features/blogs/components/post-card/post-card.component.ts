@@ -3,11 +3,12 @@ import { SafeHtml } from "@angular/platform-browser";
 import { BlogPost } from "../../../../core/blogs/blogs.service";
 import { MarkdownService } from "../../../../core/markdown/markdown.service";
 import { ReactionButtonComponent } from "../reaction-button/reaction-button.component";
+import { BookmarkButtonComponent } from "../bookmark-button/bookmark-button.component";
 
 @Component({
     selector: "app-post-card",
     templateUrl: "./post-card.component.html",
-    imports: [ReactionButtonComponent],
+    imports: [ReactionButtonComponent, BookmarkButtonComponent],
 })
 export class PostCardComponent {
     private readonly markdown = inject(MarkdownService);

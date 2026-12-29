@@ -1,0 +1,13 @@
+<button
+    type="button"
+    class="group inline-flex cursor-pointer items-center gap-2 rounded-full border border-gray-300 px-3.5 py-1.5 transition hover:border-blue-500 hover:bg-blue-500/10 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:border-gray-600"
+    (click)="toggle()"
+    [class.border-blue-500]="hasBookmarked()"
+    [class.bg-blue-500/10]="hasBookmarked()"
+    [class.text-blue-600]="hasBookmarked()"
+    [attr.aria-pressed]="hasBookmarked()"
+    aria-label="Save this post"
+>
+    <span class="transition-transform group-hover:scale-110" aria-hidden="true">🔖</span>
+    <span class="text-sm font-medium">{{ hasBookmarked() ? 'Saved' : 'Save' }}</span>
+</button>
