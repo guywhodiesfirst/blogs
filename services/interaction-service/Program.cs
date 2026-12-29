@@ -76,4 +76,8 @@ app.MapGroup("/api/blogs/{blogId}/reactions")
     .MapReactionsEndpoints()
     .RequireAuthorization("User");
 
+app.MapGroup("/api/blogs/{blogId}/bookmarks")
+    .MapBookmarksEndpoints()
+    .RequireAuthorization("User");
+
 app.Run();

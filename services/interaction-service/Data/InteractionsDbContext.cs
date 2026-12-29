@@ -9,6 +9,8 @@ public class InteractionsDbContext(DbContextOptions<InteractionsDbContext> optio
 
     public DbSet<KnownBlog> KnownBlogs { get; set; }
 
+    public DbSet<Bookmark> Bookmarks { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Reaction>()
@@ -16,5 +18,8 @@ public class InteractionsDbContext(DbContextOptions<InteractionsDbContext> optio
         
         modelBuilder.Entity<KnownBlog>()
             .HasKey(kb => kb.BlogId);
+
+        modelBuilder.Entity<Bookmark>()
+            .HasKey(b => new { b.UserId, b.BlogId });
     }
 }

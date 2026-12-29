@@ -5,6 +5,7 @@ using InteractionService.Data.Models;
 using InteractionService.Dtos;
 using InteractionService.Exceptions;
 using InteractionService.Extensions;
+using InteractionService.Helpers;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -35,13 +36,7 @@ public static class ReactionsEndpoints
 
         group.MapPost("/", async (InteractionsDbContext db, ClaimsPrincipal user, string blogId, CancellationToken ct) =>
         {
-            var blogExists = await db.KnownBlogs.
-                AnyAsync(b => b.BlogId == blogId && !b.IsDeleted, ct);
-            
-            if (!blogExists)
-            {
-                throw new ApiException("Blog not found.", HttpStatusCode.NotFound);
-            }
+            await db.EnsureBlogExists(blogId, ct);
 
             var reaction = new Reaction { UserId = user.GetUserId(), BlogId = blogId };
             db.Reactions.Add(reaction);

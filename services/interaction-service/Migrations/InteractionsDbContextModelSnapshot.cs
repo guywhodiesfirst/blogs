@@ -22,6 +22,20 @@ namespace InteractionService.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("InteractionService.Data.Models.Bookmark", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("BlogId")
+                        .HasMaxLength(24)
+                        .HasColumnType("character varying(24)");
+
+                    b.HasKey("UserId", "BlogId");
+
+                    b.ToTable("Bookmarks");
+                });
+
             modelBuilder.Entity("InteractionService.Data.Models.KnownBlog", b =>
                 {
                     b.Property<string>("BlogId")
