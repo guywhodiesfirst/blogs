@@ -3,9 +3,9 @@ using InteractionService.Data;
 using InteractionService.Exceptions;
 using Microsoft.EntityFrameworkCore;
 
-namespace InteractionService.Helpers;
+namespace InteractionService.Extensions;
 
-public static class BlogHelpers
+public static class DbContextExtensions
 {
     public static async Task EnsureBlogExists(this InteractionsDbContext db, string blogId, CancellationToken ct)
     {

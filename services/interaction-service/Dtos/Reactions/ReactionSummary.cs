@@ -1,4 +1,4 @@
-namespace InteractionService.Dtos;
+namespace InteractionService.Dtos.Reactions;
 
 public class ReactionSummary
 {

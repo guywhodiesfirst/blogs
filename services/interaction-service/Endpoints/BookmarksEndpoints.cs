@@ -4,7 +4,6 @@ using InteractionService.Data;
 using InteractionService.Data.Models;
 using InteractionService.Exceptions;
 using InteractionService.Extensions;
-using InteractionService.Helpers;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -39,7 +38,7 @@ public static class BookmarksEndpoints
                 throw new ApiException("User has already bookmarked this post.", HttpStatusCode.Conflict);
             }
 
-            return Results.Created($"/api/{blogId}/bookmarks/me", bookmark);
+            return Results.Created($"/api/blogs/{blogId}/bookmarks/me", bookmark);
         });
 
         group.MapDelete("/me", async (InteractionsDbContext db, ClaimsPrincipal user, string blogId, CancellationToken ct) =>

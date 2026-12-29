@@ -2,10 +2,9 @@ using System.Net;
 using System.Security.Claims;
 using InteractionService.Data;
 using InteractionService.Data.Models;
-using InteractionService.Dtos;
+using InteractionService.Dtos.Reactions;
 using InteractionService.Exceptions;
 using InteractionService.Extensions;
-using InteractionService.Helpers;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -50,7 +49,7 @@ public static class ReactionsEndpoints
                 throw new ApiException("User has already reacted to this post.", HttpStatusCode.Conflict);
             }
 
-            return Results.Created($"/api/{blogId}/reactions/me", reaction);
+            return Results.Created($"/api/blogs/{blogId}/reactions/me", reaction);
         });
 
         group.MapDelete("/me", async (InteractionsDbContext db, ClaimsPrincipal user, string blogId, CancellationToken ct) =>

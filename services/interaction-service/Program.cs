@@ -80,4 +80,8 @@ app.MapGroup("/api/blogs/{blogId}/bookmarks")
     .MapBookmarksEndpoints()
     .RequireAuthorization("User");
 
+app.MapGroup("/api")
+    .MapCommentsEndpoints()
+    .RequireAuthorization("User");
+
 app.Run();
